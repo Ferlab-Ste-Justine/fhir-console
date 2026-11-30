@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
@@ -15,7 +14,7 @@ import org.springframework.web.context.support.AnnotationConfigWebApplicationCon
 import org.springframework.web.servlet.DispatcherServlet;
 
 
-@SpringBootApplication(exclude = {ElasticsearchRestClientAutoConfiguration.class})
+@SpringBootApplication
 public class Application extends SpringBootServletInitializer {
 
     public static void main(String[] args) {
@@ -43,7 +42,7 @@ public class Application extends SpringBootServletInitializer {
         return registrationBean;
     }
     @Bean
-    public ServletRegistrationBean overlayRegistrationBean() {
+    public ServletRegistrationBean<DispatcherServlet> overlayRegistrationBean() {
 
         AnnotationConfigWebApplicationContext annotationConfigWebApplicationContext = new AnnotationConfigWebApplicationContext();
         annotationConfigWebApplicationContext.register(FhirTesterConfig.class);
@@ -53,7 +52,7 @@ public class Application extends SpringBootServletInitializer {
         dispatcherServlet.setContextClass(AnnotationConfigWebApplicationContext.class);
         dispatcherServlet.setContextConfigLocation(FhirTesterConfig.class.getName());
 
-        ServletRegistrationBean registrationBean = new ServletRegistrationBean();
+        ServletRegistrationBean<DispatcherServlet> registrationBean = new ServletRegistrationBean<>();
         registrationBean.setServlet(dispatcherServlet);
         registrationBean.addUrlMappings("/*");
 
