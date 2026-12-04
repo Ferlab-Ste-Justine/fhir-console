@@ -5,6 +5,7 @@ import ca.uhn.fhir.to.TesterConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 
 //@formatter:off
 /**
@@ -34,8 +35,10 @@ public class FhirTesterConfig {
      * you might want to use that instead of using the variable.
      */
     @Bean
-    public TesterConfig testerConfig(AppProperties appProperties, BioProperties bioProperties) {
+    public TesterConfig testerConfig(AppProperties appProperties, BioProperties bioProperties,
+                                     OAuth2AuthorizedClientManager authorizedClientManager) {
         TesterConfig retVal = new TesterConfig();
+        ClientFactory clientFactory = new ClientFactory(bioProperties, authorizedClientManager);
         appProperties.getTester().stream().forEach(t -> {
             retVal
                     .addServer()
@@ -43,7 +46,7 @@ public class FhirTesterConfig {
                     .withFhirVersion(t.getFhir_version())
                     .withBaseUrl(t.getServer_address())
                     .withName(t.getName());
-            retVal.setClientFactory(new ClientFactory(bioProperties));
+            retVal.setClientFactory(clientFactory);
             retVal.setRefuseToFetchThirdPartyUrls(
                     t.getRefuse_to_fetch_third_party_urls());
         });
